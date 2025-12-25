@@ -1,0 +1,27 @@
+import { createClient } from '@supabase/supabase-js';
+import { cookies } from 'next/headers';
+
+export function createServerClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      persistSession: false,
+    },
+  });
+}
+
+export async function getSession() {
+  const supabase = createServerClient();
+  const { data: { session } } = await supabase.auth.getSession();
+  return session;
+}
+
+export async function requireAuth() {
+  const session = await getSession();
+  if (!session) {
+    throw new Error('Unauthorized');
+  }
+  return session;
+}
